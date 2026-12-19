@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>صدى — مختبر صوت الأوضة | Eng Amer Karim · AK125</title>
+<meta name="description" content="احسب زمن الرنين RT60 وأوضة الصوت والترددات الرنانة لأي أوضة بمقاساتها وخامات حويتها.">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Person","name":"Eng Amer Karim","identifier":"AK125","url":"https://eng-amer-karim.vercel.app/","sameAs":["https://github.com/amerkarim114-hab","https://www.youtube.com/@Elfolazy","https://www.instagram.com/amer_karim181","https://cv-amer.vercel.app/"]}
+</script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:#0d1417;color:#e8f1f2;line-height:1.75}
+a{color:#7fd6c2}
+header.top{position:sticky;top:0;z-index:20;background:rgba(13,20,23,.92);border-bottom:1px solid #1e3138;backdrop-filter:blur(8px)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 18px}
+.topbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px 0}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px}
+.logo{width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,#2bb3a3,#0d6e6e);box-shadow:0 2px 8px rgba(43,179,163,.4)}
+.brand small{display:block;font-weight:600;font-size:11.5px;color:#9db4bb;letter-spacing:.3px}
+nav.main{margin-inline-start:auto;display:flex;gap:6px;flex-wrap:wrap}
+nav.main a{text-decoration:none;color:#d7e6e9;font-size:13.5px;font-weight:700;padding:7px 12px;border-radius:9px;border:1px solid #23383f;background:#111c20}
+nav.main a:hover{background:#17272c;border-color:#2f5a5a}
+button.snd{border:1px solid #23383f;background:#111c20;border-radius:9px;padding:7px 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;color:#d7e6e9}
+button.snd[aria-pressed="true"]{background:#0d6e6e;color:#fff;border-color:#0d6e6e}
+section{padding:34px 0}
+h2{font-size:24px;margin:0 0 6px}
+p.lead{color:#9db4bb;margin:0 0 18px;font-size:15px}
+.card{background:#111c20;border:1px solid #1e3138;border-radius:16px;box-shadow:0 8px 26px rgba(0,0,0,.35);padding:18px}
+#sceneWrap{border-radius:18px;overflow:hidden;border:1px solid #1e3138}
+#sceneCanvas{display:block;width:100%;height:420px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:16px}
+@media(max-width:900px){.grid{grid-template-columns:1fr}#sceneCanvas{height:300px}}
+label.row{display:block;margin:0 0 12px}
+label.row span{display:flex;justify-content:space-between;font-size:13.5px;font-weight:700;color:#d7e6e9;margin-bottom:4px}
+label.row b{color:#7fd6c2;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:#2bb3a3}
+select{width:100%;background:#0d1417;border:1px solid #23383f;border-radius:10px;color:#e8f1f2;font:inherit;font-size:14px;padding:9px 10px}
+.out{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.kpi{background:#0d1417;border:1px solid #1e3138;border-radius:12px;padding:10px 12px}
+.kpi em{display:block;font-style:normal;font-size:12px;color:#9db4bb;font-weight:700}
+.kpi b{font-size:19px;color:#7fd6c2;font-variant-numeric:tabular-nums}
+#rtCanvas{display:block;width:100%;height:220px;background:#0d1417;border:1px solid #1e3138;border-radius:12px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{padding:7px 8px;border-bottom:1px solid #1e3138;text-align:start}
+th{background:#152228;font-size:12.5px;color:#9db4bb}
+td{font-variant-numeric:tabular-nums}
+.note{font-size:12.5px;color:#9db4bb}
+footer{border-top:1px solid #1e3138;margin-top:20px;padding:22px 0;color:#9db4bb;font-size:13px}
+footer .fw{display:flex;gap:14px;flex-wrap:wrap;justify-content:space-between;align-items:center}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap topbar">
+  <div class="brand"><span class="logo"></span><span>صدى<small>Eng Amer Karim · AK125</small></span></div>
+  <nav class="main"><a href="#room">الأوضة</a><a href="#modes">الترددات</a><a href="#how">إزاي بيحسب</a></nav>
+  <button class="snd" id="sndBtn" aria-pressed="false">الصوت: مقفول</button>
+</div></header>
+
+<section id="room"><div class="wrap">
+  <h2>مختبر صوت الأوضة</h2>
+  <p class="lead">غيّر مقاسات الأوضة وخامات الحوائط، وشوف زمن الرنين (RT60) والترددات الرنانة بتتغير — بنفس معادلة Sabine.</p>
+  <div id="sceneWrap"><canvas id="sceneCanvas"></canvas></div>
+  <div class="grid" style="margin-top:16px">
+    <div class="card">
+      <label class="row"><span>الطول (م) <b id="vL">6.0</b></span><input id="inL" type="range" min="2" max="12" step="0.1" value="6"></label>
+      <label class="row"><span>العرض (م) <b id="vW">5.0</b></span><input id="inW" type="range" min="2" max="12" step="0.1" value="5"></label>
+      <label class="row"><span>الارتفاع (م) <b id="vH">3.0</b></span><input id="inH" type="range" min="2.2" max="6" step="0.1" value="3"></label>
+      <label class="row"><span>الأرضية</span><select id="selF"></select></label>
+      <label class="row"><span>السقف</span><select id="selC"></select></label>
+      <label class="row"><span>الحوائط</span><select id="selW"></select></label>
+    </div>
+    <div class="card">
+      <div class="out">
+        <div class="kpi"><em>زمن الرنين RT60</em><b id="oRT">0.00 s</b></div>
+        <div class="kpi"><em>حجم الأوضة</em><b id="oVol">0.0 m³</b></div>
+        <div class="kpi"><em>إجمالي الامتصاص A</em><b id="oA">0.0 m²</b></div>
+        <div class="kpi"><em>مساحة الأسطح</em><b id="oS">0.0 m²</b></div>
+        <div class="kpi"><em>أول تردد رنان</em><b id="oF1">0 Hz</b></div>
+        <div class="kpi"><em>تردد Schroeder</em><b id="oFs">0 Hz</b></div>
+      </div>
+      <canvas id="rtCanvas" style="margin-top:12px"></canvas>
+      <p class="note" id="verdict" style="margin:10px 0 0"></p>
+    </div>
+  </div>
+</div></section>
+
+<section id="modes"><div class="wrap">
+  <h2>الترددات الرنانة (Room Modes)</h2>
+  <p class="lead">كل أوضة بترددات بترن فيها لوحدها. دي أول 6 ترددات محسوبة من مقاساتك (سرعة الصوت 343 م/ث).</p>
+  <div class="card"><table><thead><tr><th>#</th><th>التردد (Hz)</th><th>المحور</th><th>الطول الموجي (م)</th></tr></thead><tbody id="tbl"></tbody></table></div>
+</div></section>
+
+<section id="how"><div class="wrap">
+  <h2>إزاي بيحسب</h2>
+  <div class="card">
+    <p style="margin:0 0 8px">مساحة الأسطح: <b>S = 2(L·W) + 2(L·H) + 2(W·H)</b></p>
+    <p style="margin:0 0 8px">الامتصاص: <b>A = Σ (مساحة السطح × معامل الامتصاص α)</b></p>
+    <p style="margin:0 0 8px">زمن الرنين (Sabine): <b>RT60 = 0.161 · V / A</b></p>
+    <p style="margin:0 0 8px">الترددات الرنانة: <b>f = 171.5 · √((nx/L)² + (ny/W)² + (nz/H)²)</b></p>
+    <p class="note" style="margin:0">معاملات الامتصاص قيم شائعة عند 500 هرتز، والأرقام تعليمية للتقدير السريع.</p>
+  </div>
+</div></section>
+
+<footer><div class="wrap fw"><div>Eng Amer Karim · AK125</div><div><a href="#room">فوق ↑</a></div></div></footer>
+
+<script>
+(function(){
+  "use strict";
+  var errs=[]; window.addEventListener("error",function(e){errs.push(String(e.message));});
+  var MAT=[
+    {n:"خرسانة مصقولة",a:0.02},{n:"محارة (جبس)",a:0.05},{n:"خشب",a:0.10},
+    {n:"سيراميك",a:0.01},{n:"زجاج",a:0.05},{n:"ستارة سميكة",a:0.35},
+    {n:"سجاد",a:0.45},{n:"ألواح صوتية",a:0.70},{n:"رخام",a:0.01}
+  ];
+  var st={L:6,W:5,H:3,f:1,c:1,w:1};
+  var el=function(id){return document.getElementById(id);};
+  function fmt(x,d){ return (Math.round(x*Math.pow(10,d))/Math.pow(10,d)).toFixed(d); }
+
+  function fillSelects(){
+    ["selF","selC","selW"].forEach(function(id){
+      el(id).innerHTML=MAT.map(function(m,i){return '<option value="'+i+'">'+m.n+' (α='+m.a+')</option>';}).join("");
+    });
+    el("selF").value=String(st.f); el("selC").value=String(st.c); el("selW").value=String(st.w);
+  }
+
+  function calc(){
+    var L=st.L,W=st.W,H=st.H;
+    var floor=L*W, ceil=L*W, walls=2*L*H+2*W*H;
+    var S=floor+ceil+walls;
+    var V=L*W*H;
+    var A=floor*MAT[st.f].a + ceil*MAT[st.c].a + walls*MAT[st.w].a;
+    var rt=A>0?0.161*V/A:0;
+    var f1=343/(2*Math.max(L,W));
+    var fs=2000*Math.sqrt(rt/V);
+    return {L:L,W:W,H:H,floor:floor,ceil:ceil,walls:walls,S:S,V:V,A:A,rt:rt,f1:f1,fs:fs};
+  }
+
+  function modes(){
+    var L=st.L,W=st.W,H=st.H,out=[];
+    for(var nx=0;nx<3;nx++)for(var ny=0;ny<3;ny++)for(var nz=0;nz<2;nz++){
+      if(nx===0&&ny===0&&nz===0) continue;
+      var f=171.5*Math.sqrt(Math.pow(nx/L,2)+Math.pow(ny/W,2)+Math.pow(nz/H,2));
+      var ax=nz===1?"Z (ارتفاع)":(ny>0?"Y (عرض)":"X (طول)");
+      out.push({f:f,ax:ax,wl:343/f});
+    }
+    out.sort(function(a,b){return a.f-b.f;});
+    return out.slice(0,6);
+  }
+
+  function paint(){
+    var c=calc();
+    el("vL").textContent=fmt(st.L,1); el("vW").textContent=fmt(st.W,1); el("vH").textContent=fmt(st.H,1);
+    el("oRT").textContent=fmt(c.rt,2)+" s";
+    el("oVol").textContent=fmt(c.V,1)+" m³";
+    el("oA").textContent=fmt(c.A,1)+" m²";
+    el("oS").textContent=fmt(c.S,1)+" m²";
+    el("oF1").textContent=fmt(c.f1,1)+" Hz";
+    el("oFs").textContent=fmt(c.fs,0)+" Hz";
+    var v;
+    if(c.rt<0.3) v="الأوضة ناشفة جداً (dead) — صوت مكتوم ومفيش حياة، محتاجة انعكاس أكتر.";
+    else if(c.rt<0.6) v="مناسب للكلام والتسجيل — ده المدى اللي بيفضله مهندسو الصوت للفوكال.";
+    else if(c.rt<1.2) v="رنين متوسط — مناسب لموسيقى وأوض كبيرة، بس ممكن يعمل لخبطة في الكلام.";
+    else v="رنين عالي — صدى واضح جداً، محتاج سجاد وستاير وألواح صوتية.";
+    el("verdict").textContent=v;
+    var rows=modes().map(function(m,i){ return "<tr><td>"+(i+1)+"</td><td>"+fmt(m.f,1)+"</td><td>"+m.ax+"</td><td>"+fmt(m.wl,2)+"</td></tr>"; }).join("");
+    el("tbl").innerHTML=rows;
+    drawRT(c);
+  }
+
+  /* decay chart */
+  var rc=el("rtCanvas"), rx=rc.getContext("2d");
+  function drawRT(c){
+    var dpr=window.devicePixelRatio||1,w=rc.clientWidth,h=rc.clientHeight;
+    rc.width=Math.round(w*dpr); rc.height=Math.round(h*dpr);
+    rx.setTransform(dpr,0,0,dpr,0,0); rx.clearRect(0,0,w,h); rx.direction="ltr";
+    var padL=38,padR=10,padT=12,padB=24;
+    var tmax=Math.max(0.5,Math.min(3,c.rt*1.25));
+    rx.strokeStyle="#1e3138"; rx.lineWidth=1;
+    for(var i=0;i<=4;i++){ var yy=padT+i*(h-padT-padB)/4; rx.beginPath(); rx.moveTo(padL,yy); rx.lineTo(w-padR,yy); rx.stroke(); }
+    rx.fillStyle="#9db4bb"; rx.font="10px Tahoma, Arial"; rx.textAlign="right"; rx.textBaseline="middle";
+    for(var j=0;j<=4;j++){ rx.fillText((100-j*25)+"%", padL-4, padT+j*(h-padT-padB)/4); }
+    rx.textAlign="center"; rx.textBaseline="top";
+    for(var k=0;k<=4;k++){ rx.fillText(fmt(tmax*k/4,1)+"s", padL+k*(w-padL-padR)/4, h-padB+5); }
+    rx.strokeStyle="#2bb3a3"; rx.lineWidth=2.4; rx.beginPath();
+    for(var t=0;t<=tmax;t+=0.01){
+      var amp=100*Math.exp(-6.9078*t/Math.max(0.01,c.rt));
+      var px=padL+(t/tmax)*(w-padL-padR), py=padT+(1-amp/100)*(h-padT-padB);
+      if(t===0) rx.moveTo(px,py); else rx.lineTo(px,py);
+    }
+    rx.stroke();
+    rx.setLineDash([4,4]); rx.strokeStyle="#4a6b74";
+    rx.beginPath(); rx.moveTo(padL,padT+(1-0.001)*(h-padT-padB)); rx.lineTo(w-padR,padT+(1-0.001)*(h-padT-padB)); rx.stroke(); rx.setLineDash([]);
+    var pxr=padL+(Math.min(c.rt,tmax)/tmax)*(w-padL-padR);
+    rx.strokeStyle="#7fd6c2"; rx.beginPath(); rx.moveTo(pxr,padT); rx.lineTo(pxr,h-padB); rx.stroke();
+    rx.fillStyle="#7fd6c2"; rx.font="bold 10px Tahoma, Arial"; rx.textAlign="left"; rx.textBaseline="top";
+    rx.fillText("RT60", Math.min(pxr+4,w-40), padT+2);
+  }
+
+  /* scene: room with speaker and waves */
+  var sc=el("sceneCanvas"), sx=sc.getContext("2d");
+  function drawScene(ts){
+    var dpr=window.devicePixelRatio||1,w=sc.clientWidth,h=sc.clientHeight;
+    if(sc.width!==Math.round(w*dpr)||sc.height!==Math.round(h*dpr)){ sc.width=Math.round(w*dpr); sc.height=Math.round(h*dpr); }
+    sx.setTransform(dpr,0,0,dpr,0,0); sx.clearRect(0,0,w,h); sx.direction="ltr";
+    var bx1=w*0.22,bx2=w*0.78,by1=h*0.16,by2=h*0.66;
+    /* ceiling */
+    sx.fillStyle="#141f24"; sx.beginPath(); sx.moveTo(0,0); sx.lineTo(w,0); sx.lineTo(bx2,by1); sx.lineTo(bx1,by1); sx.closePath(); sx.fill();
+    /* back wall */
+    var bw=sx.createLinearGradient(0,by1,0,by2); bw.addColorStop(0,"#22343b"); bw.addColorStop(1,"#1a2a30");
+    sx.fillStyle=bw; sx.fillRect(bx1,by1,bx2-bx1,by2-by1);
+    /* side walls */
+    sx.fillStyle="#1b2a30"; sx.beginPath(); sx.moveTo(0,0); sx.lineTo(bx1,by1); sx.lineTo(bx1,by2); sx.lineTo(0,h); sx.closePath(); sx.fill();
+    sx.fillStyle="#17262c"; sx.beginPath(); sx.moveTo(w,0); sx.lineTo(bx2,by1); sx.lineTo(bx2,by2); sx.lineTo(w,h); sx.closePath(); sx.fill();
+    /* floor */
+    var fg=sx.createLinearGradient(0,by2,0,h); fg.addColorStop(0,"#2b2018"); fg.addColorStop(1,"#3d2d21");
+    sx.fillStyle=fg; sx.beginPath(); sx.moveTo(0,h); sx.lineTo(w,h); sx.lineTo(bx2,by2); sx.lineTo(bx1,by2); sx.closePath(); sx.fill();
+    /* floor planks */
+    sx.strokeStyle="rgba(0,0,0,0.20)"; sx.lineWidth=1;
+    for(var i=0;i<=10;i++){
+      var xb=(bx1)+(bx2-bx1)*i/10, xf=w*i/10;
+      sx.beginPath(); sx.moveTo(xb,by2); sx.lineTo(xf,h); sx.stroke();
+    }
+    for(var r=1;r<4;r++){
+      var t=Math.pow(r/4,1.7), yy=by2+(h-by2)*t;
+      var l=bx1*(1-t), rr=w-(w-bx2)*(1-t);
+      sx.beginPath(); sx.moveTo(l,yy); sx.lineTo(rr,yy); sx.stroke();
+    }
+    /* rug */
+    sx.fillStyle="rgba(74,58,44,0.75)";
+    sx.beginPath(); sx.ellipse(w*0.5,h*0.84,w*0.30,h*0.075,0,0,Math.PI*2); sx.fill();
+    sx.strokeStyle="rgba(127,214,194,0.16)"; sx.lineWidth=2;
+    sx.beginPath(); sx.ellipse(w*0.5,h*0.84,w*0.22,h*0.052,0,0,Math.PI*2); sx.stroke();
+    /* window on back wall with daylight */
+    var wx1=bx1+(bx2-bx1)*0.58, wy1=by1+(by2-by1)*0.10, ww=(bx2-bx1)*0.30, wh=(by2-by1)*0.46;
+    sx.fillStyle="#cfdde0"; sx.fillRect(wx1,wy1,ww,wh);
+    sx.fillStyle="rgba(255,255,255,0.55)"; sx.fillRect(wx1+3,wy1+3,ww-6,wh-6);
+    sx.strokeStyle="#33484f"; sx.lineWidth=3; sx.strokeRect(wx1,wy1,ww,wh);
+    sx.beginPath(); sx.moveTo(wx1+ww/2,wy1); sx.lineTo(wx1+ww/2,wy1+wh); sx.moveTo(wx1,wy1+wh/2); sx.lineTo(wx1+ww,wy1+wh/2); sx.stroke();
+    /* light pool on floor from window */
+    sx.fillStyle="rgba(255,255,255,0.05)";
+    sx.beginPath(); sx.moveTo(wx1,by2); sx.lineTo(wx1+ww,by2); sx.lineTo(wx1+ww+w*0.12,h*0.94); sx.lineTo(wx1-w*0.04,h*0.94); sx.closePath(); sx.fill();
+    /* speaker on stand */
+    var spx=w*0.31, sbase=h*0.86, spw=w*0.085, sph=h*0.12;
+    sx.strokeStyle="#2f5a5a"; sx.lineWidth=4; sx.beginPath(); sx.moveTo(spx+spw*0.5,sbase); sx.lineTo(spx+spw*0.5,sbase-sph*0.62); sx.stroke();
+    sx.fillStyle="#1b2c33"; sx.beginPath(); sx.ellipse(spx+spw*0.5,sbase,w*0.055,h*0.012,0,0,Math.PI*2); sx.fill();
+    var spy=sbase-sph*0.62;
+    sx.fillStyle="#20343b"; sx.strokeStyle="#3a6a68"; sx.lineWidth=2;
+    sx.fillRect(spx,spy-sph,spw,sph); sx.strokeRect(spx,spy-sph,spw,sph);
+    sx.fillStyle="#0b1418"; sx.beginPath(); sx.arc(spx+spw*0.5,spy-sph*0.62,spw*0.26,0,Math.PI*2); sx.fill();
+    sx.fillStyle="#2b444c"; sx.beginPath(); sx.arc(spx+spw*0.5,spy-sph*0.62,spw*0.10,0,Math.PI*2); sx.fill();
+    sx.fillStyle="#0b1418"; sx.beginPath(); sx.arc(spx+spw*0.5,spy-sph*0.20,spw*0.11,0,Math.PI*2); sx.fill();
+    sx.strokeStyle="rgba(255,255,255,0.10)"; sx.lineWidth=1;
+    sx.beginPath(); sx.moveTo(spx+2,spy-sph*0.44); sx.lineTo(spx+spw-2,spy-sph*0.44); sx.stroke();
+    /* sofa on right */
+    var fx=w*0.60, fy=h*0.80, fw=w*0.20, fh=h*0.075;
+    sx.fillStyle="rgba(0,0,0,0.28)"; sx.beginPath(); sx.ellipse(fx+fw*0.5,fy+fh*1.05,fw*0.55,fh*0.28,0,0,Math.PI*2); sx.fill();
+    sx.fillStyle="#37474f"; sx.beginPath(); sx.roundRect(fx,fy-fh*2.0,fw,fh*1.15,10); sx.fill();
+    sx.fillStyle="#3d4f57"; sx.beginPath(); sx.roundRect(fx,fy-fh*1.0,fw,fh*1.05,8); sx.fill();
+    sx.fillStyle="#4a616b"; sx.beginPath(); sx.roundRect(fx+fw*0.10,fy-fh*0.92,fw*0.36,fh*0.85,7); sx.fill();
+    sx.beginPath(); sx.roundRect(fx+fw*0.54,fy-fh*0.92,fw*0.36,fh*0.85,7); sx.fill();
+    sx.fillStyle="#33434a"; sx.beginPath(); sx.roundRect(fx-fw*0.03,fy-fh*1.05,fw*0.10,fh*1.1,6); sx.fill();
+    sx.beginPath(); sx.roundRect(fx+fw*0.93,fy-fh*1.05,fw*0.10,fh*1.1,6); sx.fill();
+    /* plant in far corner */
+    var px2=bx2-w*0.045, py2=by2+ (h-by2)*0.22;
+    sx.fillStyle="#4a3a2c"; sx.beginPath(); sx.roundRect(px2-w*0.016,py2-h*0.03,w*0.032,h*0.032,4); sx.fill();
+    sx.strokeStyle="#2f6b4a"; sx.lineWidth=2.4;
+    for(var pl=0;pl<4;pl++){
+      sx.beginPath(); sx.moveTo(px2,py2-h*0.03);
+      sx.quadraticCurveTo(px2+(pl-1.5)*w*0.02,py2-h*0.08,px2+(pl-1.5)*w*0.035,py2-h*0.115);
+      sx.stroke();
+    }
+    /* sound waves from speaker */
+    var scx=spx+spw*0.5, scy=spy-sph*0.55;
+    for(var k=0;k<4;k++){
+      var ph=((ts/1500)+k*0.25)%1, r=spw*0.7+ph*w*0.34;
+      sx.strokeStyle="rgba(127,214,194,"+(0.40*(1-ph)).toFixed(2)+")"; sx.lineWidth=2;
+      sx.beginPath(); sx.arc(scx,scy,r,-0.95,0.95); sx.stroke();
+    }
+    /* AK125 chip */
+    sx.fillStyle="rgba(13,20,23,0.78)"; sx.fillRect(w*0.03,h*0.04,w*0.27,h*0.072);
+    sx.fillStyle="#7fd6c2"; sx.font="700 "+Math.round(h*0.027)+"px Tahoma, Arial"; sx.textAlign="center"; sx.textBaseline="middle";
+    sx.fillText("Eng Amer Karim · AK125", w*0.165, h*0.076);
+  }
+
+  /* sound: soft pulse */
+  var actx=null, sndOn=false, timer=null;
+  function ping(){
+    if(!sndOn||!actx) return;
+    var o=actx.createOscillator(), g=actx.createGain();
+    o.type="sine"; o.frequency.value=180+Math.random()*80;
+    g.gain.value=0.0001; o.connect(g); g.connect(actx.destination);
+    var t=actx.currentTime;
+    g.gain.exponentialRampToValueAtTime(0.10,t+0.01); g.gain.exponentialRampToValueAtTime(0.0001,t+0.8);
+    o.start(t); o.stop(t+0.85);
+  }
+  el("sndBtn").addEventListener("click",function(){
+    sndOn=!sndOn; this.setAttribute("aria-pressed",String(sndOn)); this.textContent=sndOn?"الصوت: شغّال":"الصوت: مقفول";
+    if(sndOn){ if(!actx) actx=new (window.AudioContext||window.webkitAudioContext)(); if(actx.state==="suspended") actx.resume(); ping(); timer=setInterval(ping,1100); }
+    else if(timer){ clearInterval(timer); timer=null; }
+  });
+
+  function bind(id,key){ el(id).addEventListener("input",function(){ st[key]=parseFloat(this.value); paint(); }); }
+  bind("inL","L"); bind("inW","W"); bind("inH","H");
+  el("selF").addEventListener("change",function(){ st.f=parseInt(this.value,10); paint(); });
+  el("selC").addEventListener("change",function(){ st.c=parseInt(this.value,10); paint(); });
+  el("selW").addEventListener("change",function(){ st.w=parseInt(this.value,10); paint(); });
+
+  function loop(ts){ drawScene(ts); requestAnimationFrame(loop); }
+  fillSelects(); paint(); requestAnimationFrame(loop);
+  window.addEventListener("resize",function(){ paint(); drawScene(performance.now()); });
+
+  window.__sada={state:st,calc:calc,modes:modes,errors:errs,mats:MAT,
+    set:function(o){ for(var k in o) st[k]=o[k]; if(o.f!==undefined) el("selF").value=String(st.f); if(o.c!==undefined) el("selC").value=String(st.c); if(o.w!==undefined) el("selW").value=String(st.w); if(o.L!==undefined) el("inL").value=st.L; if(o.W!==undefined) el("inW").value=st.W; if(o.H!==undefined) el("inH").value=st.H; paint(); return calc(); }};
+})();
+</script>
+</body>
+</html>
